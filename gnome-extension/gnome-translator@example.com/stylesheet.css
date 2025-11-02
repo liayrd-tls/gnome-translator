@@ -1,0 +1,20 @@
+/* Stylesheet for GNOME Translator Extension */
+
+.translation-popup {
+    background-color: rgba(0, 0, 0, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 16px;
+    spacing: 12px;
+}
+
+.translation-original {
+    font-size: 14pt;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.translation-result {
+    font-size: 16pt;
+    font-weight: bold;
+    color: rgb(255, 255, 255);
+}

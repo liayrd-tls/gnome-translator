@@ -1,0 +1,12 @@
+{
+  "name": "GNOME Translator",
+  "description": "Translate selected text with a hotkey",
+  "uuid": "gnome-translator@example.com",
+  "shell-version": [
+    "45",
+    "46"
+  ],
+  "version": 1,
+  "url": "https://github.com/yourusername/gnome-translator",
+  "settings-schema": "org.gnome.shell.extensions.gnome-translator"
+}

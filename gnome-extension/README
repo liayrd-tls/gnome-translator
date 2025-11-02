@@ -1,0 +1,126 @@
+GNOME EXTENSION CONVERSION GUIDE
+=================================
+
+This directory contains an EXAMPLE of how to convert the Python translator
+application to a GNOME Shell Extension.
+
+IMPORTANT: This is NOT a working extension - it's a template showing the structure.
+
+## Key Differences
+
+Python Application vs GNOME Extension:
+
+┌─────────────────────────┬─────────────────────────────────────┐
+│ Python Application      │ GNOME Shell Extension               │
+├─────────────────────────┼─────────────────────────────────────┤
+│ Language: Python        │ Language: JavaScript (GJS)          │
+│ Framework: GTK4         │ Framework: GNOME Shell + Clutter    │
+│ Runs as: Separate app   │ Runs inside: GNOME Shell process    │
+│ Window: GTK Window      │ UI: Shell UI elements (St widgets)  │
+│ Database: SQLite file   │ Storage: GSettings or JSON file     │
+│ Startup: Manual/Auto    │ Startup: Always with GNOME Shell    │
+│ Memory: Separate        │ Memory: Shared with Shell           │
+│ Crash: Only app dies    │ Crash: Shell may crash              │
+└─────────────────────────┴─────────────────────────────────────┘
+
+## What Needs to be Rewritten
+
+1. ALL Python code → JavaScript (GJS)
+2. GTK4 widgets → St (Shell Toolkit) widgets
+3. SQLite → GSettings or JSON storage
+4. HTTP requests → Use Soup library or GLib.spawn
+5. File operations → GLib.File
+6. Hotkeys → Meta.keybindings_set_custom_handler
+
+## GNOME Extension Structure
+
+gnome-translator@example.com/
+├── extension.js          # Main extension code
+├── prefs.js             # Preferences UI
+├── metadata.json        # Extension metadata
+├── stylesheet.css       # UI styling
+└── schemas/
+    └── *.gschema.xml    # Settings schema
+
+## To Install Extension (if you build it)
+
+1. Copy to extensions directory:
+   cp -r gnome-translator@example.com ~/.local/share/gnome-shell/extensions/
+
+2. Compile schemas:
+   cd ~/.local/share/gnome-shell/extensions/gnome-translator@example.com
+   glib-compile-schemas schemas/
+
+3. Restart GNOME Shell:
+   Alt+F2, type 'r', press Enter (X11 only)
+   Or log out and log back in (Wayland)
+
+4. Enable extension:
+   gnome-extensions enable gnome-translator@example.com
+
+## Recommended Approach
+
+KEEP THE PYTHON APPLICATION - Don't convert to extension because:
+
+✓ Python app is easier to maintain
+✓ Separate process = more stable
+✓ Can use full GTK4 features
+✓ SQLite database is more robust
+✓ Doesn't affect GNOME Shell stability
+✓ Easier to debug and develop
+
+✗ Extension runs in Shell = can crash Shell
+✗ Limited to St widgets (less features than GTK4)
+✗ JavaScript debugging is harder
+✗ More restricted environment
+✗ Complete rewrite required
+
+## Alternative: DBus Service
+
+Better approach than extension:
+
+1. Keep Python app as-is
+2. Add DBus service interface
+3. Extensions can call your app via DBus
+4. Best of both worlds:
+   - Stable separate app
+   - Shell integration via DBus
+   - No Shell crashes
+   - Easy to develop
+
+Example DBus service code (add to main.py):
+
+from gi.repository import Gio
+
+class TranslatorDBusService:
+    BUS_NAME = 'com.github.GnomeTranslator'
+    OBJECT_PATH = '/com/github/GnomeTranslator'
+
+    def __init__(self, app):
+        self.app = app
+        # Register DBus service
+        # Extensions can call methods via DBus
+
+## Conclusion
+
+RECOMMENDATION: Use the Python application with install scripts.
+It's more stable, easier to maintain, and already works well.
+
+Only create a GNOME extension if you specifically need:
+- Integration with Shell UI
+- No separate process
+- Distribution via extensions.gnome.org
+
+For most users, the standalone Python app is better.
+
+## Build the Python App Instead
+
+Use these commands:
+
+# Install locally
+./install.sh
+
+# Build .deb package
+./build-deb.sh
+
+# The .deb can be distributed and installed on any Ubuntu system

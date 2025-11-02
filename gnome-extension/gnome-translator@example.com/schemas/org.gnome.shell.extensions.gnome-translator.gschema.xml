@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.gnome-translator" path="/org/gnome/shell/extensions/gnome-translator/">
+    <key name="target-language" type="s">
+      <default>'ru'</default>
+      <summary>Target Language</summary>
+      <description>Language code to translate to (e.g., 'en', 'ru', 'es')</description>
+    </key>
+
+    <key name="translate-selection" type="as">
+      <default>['&lt;Control&gt;&lt;Alt&gt;t']</default>
+      <summary>Translate Selection Hotkey</summary>
+      <description>Keyboard shortcut to translate selected text</description>
+    </key>
+
+    <key name="auto-hide-delay" type="i">
+      <default>10</default>
+      <summary>Auto-hide Delay</summary>
+      <description>Seconds before popup automatically hides</description>
+    </key>
+  </schema>
+</schemalist>

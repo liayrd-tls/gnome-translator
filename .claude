@@ -1,0 +1,40 @@
+# GNOME Translation Tool Project
+
+## Project Description
+A native GNOME translation tool for Ubuntu that provides instant translations via hotkey.
+Users can select text anywhere, press a hotkey, and see translations in a stylish popup.
+Saved translations are stored and accessible from the main window.
+
+## Tech Stack
+- Python 3.10+
+- GTK4 + LibAdwaita
+- SQLite3
+- pynput (hotkey detection)
+- googletrans (translation API)
+
+## Development Setup
+1. Create virtual environment: `python3 -m venv venv`
+2. Activate: `source venv/bin/activate`
+3. Install dependencies: `pip install -r requirements.txt`
+4. Run: `python src/main.py`
+
+## Project Structure
+- `src/` - Application source code
+- `data/` - UI definitions, styles, icons
+- `tests/` - Test files
+- `PLAN.md` - Detailed implementation plan
+
+## Key Features
+- Global hotkey for instant translation
+- Popup window with GNOME styling
+- Save favorite translations
+- Main window with saved words list
+- Settings for language and preferences
+- SQLite database for persistence
+
+## Design Principles
+- Follow GNOME Human Interface Guidelines
+- Use LibAdwaita for native look
+- Support both light and dark themes
+- Keyboard-first navigation
+- Clean, minimal interface

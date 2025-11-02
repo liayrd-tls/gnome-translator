@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=GNOME Translator
+GenericName=Translation Tool
+Comment=Translate selected text with a hotkey
+Icon=preferences-desktop-locale-symbolic
+Exec=gnome-translator
+Terminal=false
+Categories=Utility;Office;Translation;
+Keywords=translate;translation;language;dictionary;
+StartupNotify=true
+X-GNOME-UsesNotifications=true

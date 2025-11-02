@@ -1,0 +1,116 @@
+/* Custom styles for GNOME Translator */
+
+/* Popup window styling */
+.popup-window {
+    background-color: @window_bg_color;
+    border: 1px solid @borders;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* Enhanced popup shadow for better visibility */
+@media (prefers-color-scheme: dark) {
+    .popup-window {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+}
+
+/* Saved word rows */
+.word-row {
+    padding: 12px;
+    border-radius: 8px;
+    transition: background-color 200ms;
+}
+
+.word-row:hover {
+    background-color: alpha(@accent_color, 0.1);
+}
+
+/* Search entry styling */
+searchentry {
+    border-radius: 8px;
+}
+
+/* Settings button */
+.settings-button {
+    min-width: 120px;
+}
+
+/* Empty state */
+.empty-state {
+    opacity: 0.5;
+}
+
+/* Translation labels with nice typography */
+.translation-text {
+    font-size: 1.2em;
+    font-weight: 500;
+}
+
+/* Language indicator */
+.language-indicator {
+    opacity: 0.6;
+    font-size: 0.9em;
+}
+
+/* Star button when active */
+.star-button-active {
+    color: @warning_color;
+}
+
+/* Custom scrollbar styling */
+scrollbar {
+    background-color: transparent;
+}
+
+scrollbar slider {
+    border-radius: 99px;
+    min-width: 6px;
+    min-height: 6px;
+}
+
+/* Delete button - show on hover */
+.delete-button {
+    opacity: 0;
+    transition: opacity 200ms;
+}
+
+.word-row:hover .delete-button {
+    opacity: 1;
+}
+
+/* Rounded corners for list items */
+.rounded-list-item {
+    border-radius: 8px;
+    margin: 4px;
+}
+
+/* Accent color for important elements */
+.accent-text {
+    color: @accent_color;
+}
+
+/* Subtle animations */
+@keyframes fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fade-in 200ms ease-out;
+}
+
+/* Toast notifications (if implemented) */
+.toast {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+    border-radius: 8px;
+    padding: 12px 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}

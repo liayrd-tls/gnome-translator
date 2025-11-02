@@ -2,6 +2,8 @@
 
 import sqlite3
 import os
+import csv
+import json
 from datetime import datetime
 from pathlib import Path
 from typing import List, Optional, Dict
@@ -224,6 +226,85 @@ class Database:
             'total_words': total_words,
             'languages': [dict(lang) for lang in languages]
         }
+
+    def export_to_csv(self, file_path: str) -> bool:
+        """Export saved words to CSV file.
+
+        Args:
+            file_path: Path to save CSV file
+
+        Returns:
+            True if export succeeded, False otherwise
+        """
+        try:
+            words = self.get_all_words()
+
+            with open(file_path, 'w', newline='', encoding='utf-8') as f:
+                if not words:
+                    # Write header only
+                    writer = csv.writer(f)
+                    writer.writerow(['Original', 'Translation', 'Source Lang',
+                                   'Target Lang', 'Date', 'Notes'])
+                    return True
+
+                # Write header and data
+                fieldnames = ['original_text', 'translated_text', 'source_lang',
+                            'target_lang', 'created_at', 'notes']
+                writer = csv.DictWriter(f, fieldnames=fieldnames)
+
+                writer.writerow({
+                    'original_text': 'Original',
+                    'translated_text': 'Translation',
+                    'source_lang': 'Source Lang',
+                    'target_lang': 'Target Lang',
+                    'created_at': 'Date',
+                    'notes': 'Notes'
+                })
+
+                for word in words:
+                    writer.writerow({
+                        'original_text': word['original_text'],
+                        'translated_text': word['translated_text'],
+                        'source_lang': word['source_lang'] or '',
+                        'target_lang': word['target_lang'] or '',
+                        'created_at': word['created_at'],
+                        'notes': word['notes'] or ''
+                    })
+
+            print(f"Exported {len(words)} words to {file_path}")
+            return True
+
+        except Exception as e:
+            print(f"Error exporting to CSV: {e}")
+            return False
+
+    def export_to_json(self, file_path: str) -> bool:
+        """Export saved words to JSON file.
+
+        Args:
+            file_path: Path to save JSON file
+
+        Returns:
+            True if export succeeded, False otherwise
+        """
+        try:
+            words = self.get_all_words()
+
+            export_data = {
+                'exported_at': datetime.now().isoformat(),
+                'total_words': len(words),
+                'words': words
+            }
+
+            with open(file_path, 'w', encoding='utf-8') as f:
+                json.dump(export_data, f, indent=2, ensure_ascii=False)
+
+            print(f"Exported {len(words)} words to {file_path}")
+            return True
+
+        except Exception as e:
+            print(f"Error exporting to JSON: {e}")
+            return False
 
     def close(self):
         """Close database connection."""

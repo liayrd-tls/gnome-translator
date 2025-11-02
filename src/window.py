@@ -123,18 +123,20 @@ class SavedWordRow(Gtk.Box):
 class MainWindow(Adw.ApplicationWindow):
     """Main application window."""
 
-    def __init__(self, app, database: Database, translator: TranslationService):
+    def __init__(self, app, database: Database, translator: TranslationService, config):
         """Initialize main window.
 
         Args:
             app: Adw.Application instance
             database: Database instance
             translator: TranslationService instance
+            config: Config instance
         """
         super().__init__(application=app)
 
         self.database = database
         self.translator = translator
+        self.config = config
 
         self.set_title("Translator")
         self.set_default_size(800, 600)
@@ -194,12 +196,24 @@ class MainWindow(Adw.ApplicationWindow):
 
         content_box.append(scrolled)
 
-        # Settings button at bottom
+        # Button box at bottom
+        button_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        button_box.set_halign(Gtk.Align.CENTER)
+        button_box.set_margin_top(8)
+
+        # Export button
+        export_button = Gtk.Button(label='Export')
+        export_button.add_css_class('pill')
+        export_button.connect('clicked', self._on_export_clicked)
+        button_box.append(export_button)
+
+        # Settings button
         settings_button = Gtk.Button(label='Settings')
         settings_button.add_css_class('pill')
-        settings_button.set_halign(Gtk.Align.CENTER)
         settings_button.connect('clicked', self._on_settings_clicked)
-        content_box.append(settings_button)
+        button_box.append(settings_button)
+
+        content_box.append(button_box)
 
         toolbar_view.set_content(content_box)
         main_box.append(toolbar_view)
@@ -291,9 +305,75 @@ class MainWindow(Adw.ApplicationWindow):
         # Reload words
         self._load_saved_words()
 
+    def _on_export_clicked(self, button):
+        """Show export dialog."""
+        # Create file chooser dialog
+        dialog = Gtk.FileDialog()
+        dialog.set_title("Export Translations")
+
+        # Set initial name
+        from datetime import datetime
+        default_name = f"translations_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+        dialog.set_initial_name(default_name)
+
+        # Create filters
+        csv_filter = Gtk.FileFilter()
+        csv_filter.set_name("CSV files")
+        csv_filter.add_pattern("*.csv")
+
+        json_filter = Gtk.FileFilter()
+        json_filter.set_name("JSON files")
+        json_filter.add_pattern("*.json")
+
+        all_filter = Gtk.FileFilter()
+        all_filter.set_name("All files")
+        all_filter.add_pattern("*")
+
+        filters = Gio.ListStore.new(Gtk.FileFilter)
+        filters.append(csv_filter)
+        filters.append(json_filter)
+        filters.append(all_filter)
+        dialog.set_filters(filters)
+        dialog.set_default_filter(csv_filter)
+
+        # Show dialog
+        dialog.save(self, None, self._on_export_save_response)
+
+    def _on_export_save_response(self, dialog, result):
+        """Handle file save response.
+
+        Args:
+            dialog: The file dialog
+            result: The async result
+        """
+        try:
+            file = dialog.save_finish(result)
+            if file:
+                file_path = file.get_path()
+
+                # Determine format from extension
+                if file_path.endswith('.json'):
+                    success = self.database.export_to_json(file_path)
+                else:
+                    # Default to CSV
+                    if not file_path.endswith('.csv'):
+                        file_path += '.csv'
+                    success = self.database.export_to_csv(file_path)
+
+                if success:
+                    print(f"Successfully exported to {file_path}")
+                    # TODO: Show success toast notification
+                else:
+                    print(f"Failed to export to {file_path}")
+                    # TODO: Show error dialog
+
+        except Exception as e:
+            if 'dismissed' not in str(e).lower():
+                print(f"Export error: {e}")
+
     def _on_settings_clicked(self, button):
         """Show settings dialog."""
-        dialog = SettingsDialog(self.translator)
+        dialog = SettingsDialog(self.translator, self.config)
         dialog.present(self)
 
     def refresh_words(self):
@@ -304,15 +384,18 @@ class MainWindow(Adw.ApplicationWindow):
 class SettingsDialog(Adw.PreferencesDialog):
     """Settings dialog."""
 
-    def __init__(self, translator: TranslationService):
+    def __init__(self, translator: TranslationService, config):
         """Initialize settings dialog.
 
         Args:
             translator: TranslationService instance
+            config: Config instance
         """
         super().__init__()
 
         self.translator = translator
+        self.config = config
+        self.lang_codes = []  # Will be populated in _build_ui
 
         self._build_ui()
 
@@ -337,18 +420,21 @@ class SettingsDialog(Adw.PreferencesDialog):
 
         # Create string list with language names
         string_list = Gtk.StringList()
-        lang_codes = []
+        self.lang_codes = []
 
         for code, name in sorted(languages.items(), key=lambda x: x[1]):
             string_list.append(f"{name.capitalize()} ({code})")
-            lang_codes.append(code)
+            self.lang_codes.append(code)
 
         lang_row.set_model(string_list)
 
         # Set current selection
         current_lang = self.translator.default_target_lang
-        if current_lang in lang_codes:
-            lang_row.set_selected(lang_codes.index(current_lang))
+        if current_lang in self.lang_codes:
+            lang_row.set_selected(self.lang_codes.index(current_lang))
+
+        # Connect to selection change
+        lang_row.connect('notify::selected', self._on_language_changed)
 
         trans_group.add(lang_row)
 
@@ -368,6 +454,25 @@ class SettingsDialog(Adw.PreferencesDialog):
         page.add(hotkey_group)
 
         self.add(page)
+
+    def _on_language_changed(self, combo_row, param):
+        """Handle language selection change.
+
+        Args:
+            combo_row: The ComboRow widget
+            param: The parameter (unused)
+        """
+        selected_index = combo_row.get_selected()
+        if selected_index >= 0 and selected_index < len(self.lang_codes):
+            new_lang = self.lang_codes[selected_index]
+
+            # Update translator
+            self.translator.set_default_target_language(new_lang)
+
+            # Save to config
+            self.config.set_target_language(new_lang)
+
+            print(f"Target language changed to: {new_lang}")
 
 
 if __name__ == '__main__':

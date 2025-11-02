@@ -13,6 +13,7 @@ from translator import TranslationService
 from window import MainWindow
 from popup import TranslationPopup
 from hotkey_listener import HotkeyListener
+from config import Config
 
 
 class TranslatorApp(Adw.Application):
@@ -26,6 +27,7 @@ class TranslatorApp(Adw.Application):
         )
 
         # Components
+        self.config = None
         self.database = None
         self.translator = None
         self.main_window = None
@@ -55,7 +57,7 @@ class TranslatorApp(Adw.Application):
     def do_activate(self):
         """Called when application is activated."""
         if not self.main_window:
-            self.main_window = MainWindow(self, self.database, self.translator)
+            self.main_window = MainWindow(self, self.database, self.translator, self.config)
 
         self.main_window.present()
 
@@ -74,12 +76,16 @@ class TranslatorApp(Adw.Application):
 
     def _init_components(self):
         """Initialize application components."""
+        # Initialize config
+        self.config = Config()
+
         # Initialize database
         self.database = Database()
 
-        # Initialize translator with default settings
-        # TODO: Load target language from settings
-        self.translator = TranslationService(default_target_lang='ru')
+        # Initialize translator with saved settings
+        target_lang = self.config.get_target_language()
+        self.translator = TranslationService(default_target_lang=target_lang)
+        print(f"Target language: {target_lang}")
 
         # Initialize popup
         self.popup = TranslationPopup(on_save_callback=self._on_save_translation)

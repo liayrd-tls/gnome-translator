@@ -141,6 +141,9 @@ class MainWindow(Adw.ApplicationWindow):
         self.set_title("Translator")
         self.set_default_size(800, 600)
 
+        # Handle window close button
+        self.connect('close-request', self._on_close_request)
+
         self._build_ui()
         self._load_saved_words()
 
@@ -380,6 +383,29 @@ class MainWindow(Adw.ApplicationWindow):
         """Refresh the saved words list."""
         self._load_saved_words()
 
+    def _on_close_request(self):
+        """Handle window close request.
+
+        Returns:
+            True to prevent closing (hide instead), False to allow closing
+        """
+        # Check if we should run in background
+        run_in_bg = self.config.get('run_in_background', True)
+        print(f"Close requested. Run in background: {run_in_bg}")
+
+        if run_in_bg:
+            # Hide window instead of closing
+            self.hide()
+            print("✓ Window hidden. Application running in background.")
+            print("  - Press Ctrl+Alt+T to translate")
+            print("  - Right-click tray icon → Open to show window")
+            print("  - Right-click tray icon → Quit to exit")
+            return True  # Prevent actual close
+        else:
+            # Allow normal close (will quit the app)
+            print("Background mode disabled. Application will quit.")
+            return False
+
 
 class SettingsDialog(Adw.PreferencesDialog):
     """Settings dialog."""
@@ -453,6 +479,40 @@ class SettingsDialog(Adw.PreferencesDialog):
 
         page.add(hotkey_group)
 
+        # Application group
+        app_group = Adw.PreferencesGroup()
+        app_group.set_title('Application')
+
+        # Autostart row
+        autostart_row = Adw.ActionRow()
+        autostart_row.set_title('Start on Login')
+        autostart_row.set_subtitle('Launch automatically when you log in')
+
+        autostart_switch = Gtk.Switch()
+        autostart_switch.set_valign(Gtk.Align.CENTER)
+        autostart_switch.set_active(self.config.get_autostart())
+        autostart_switch.connect('notify::active', self._on_autostart_toggled)
+        autostart_row.add_suffix(autostart_switch)
+        autostart_row.set_activatable_widget(autostart_switch)
+
+        app_group.add(autostart_row)
+
+        # Run in background row
+        background_row = Adw.ActionRow()
+        background_row.set_title('Run in Background')
+        background_row.set_subtitle('Keep running when main window is closed')
+
+        background_switch = Gtk.Switch()
+        background_switch.set_valign(Gtk.Align.CENTER)
+        background_switch.set_active(self.config.get('run_in_background', True))
+        background_switch.connect('notify::active', self._on_background_toggled)
+        background_row.add_suffix(background_switch)
+        background_row.set_activatable_widget(background_switch)
+
+        app_group.add(background_row)
+
+        page.add(app_group)
+
         self.add(page)
 
     def _on_language_changed(self, combo_row, param):
@@ -473,6 +533,28 @@ class SettingsDialog(Adw.PreferencesDialog):
             self.config.set_target_language(new_lang)
 
             print(f"Target language changed to: {new_lang}")
+
+    def _on_autostart_toggled(self, switch, param):
+        """Handle autostart toggle.
+
+        Args:
+            switch: The switch widget
+            param: The parameter (unused)
+        """
+        enabled = switch.get_active()
+        self.config.set_autostart(enabled)
+        print(f"Autostart {'enabled' if enabled else 'disabled'}")
+
+    def _on_background_toggled(self, switch, param):
+        """Handle background running toggle.
+
+        Args:
+            switch: The switch widget
+            param: The parameter (unused)
+        """
+        enabled = switch.get_active()
+        self.config.set('run_in_background', enabled)
+        print(f"Run in background {'enabled' if enabled else 'disabled'}")
 
 
 if __name__ == '__main__':

@@ -82,7 +82,7 @@ Version: $VERSION
 Section: utils
 Priority: optional
 Architecture: $ARCH
-Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, xclip, xdotool, python3-pip, python3-venv
+Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0, gir1.2-gtk-3.0, gir1.2-adw-1, gir1.2-appindicator3-0.1, xclip, xdotool, python3-pip, python3-venv
 Maintainer: GNOME Translator Team <noreply@example.com>
 Description: Translation tool for GNOME
  A beautiful GNOME-style translation tool that allows you to translate

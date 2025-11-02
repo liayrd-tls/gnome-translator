@@ -28,7 +28,9 @@ check_package() {
 check_package "python3"
 check_package "python3-gi"
 check_package "gir1.2-gtk-4.0"
+check_package "gir1.2-gtk-3.0"
 check_package "gir1.2-adw-1"
+check_package "gir1.2-appindicator3-0.1"
 check_package "xclip"
 check_package "xdotool"
 

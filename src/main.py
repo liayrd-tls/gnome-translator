@@ -14,6 +14,7 @@ from window import MainWindow
 from popup import TranslationPopup
 from hotkey_listener import HotkeyListener
 from config import Config
+from tray_icon import TrayIcon, is_appindicator_available
 
 
 class TranslatorApp(Adw.Application):
@@ -26,6 +27,9 @@ class TranslatorApp(Adw.Application):
             flags=Gio.ApplicationFlags.FLAGS_NONE
         )
 
+        # Hold the application so it doesn't quit when all windows are closed
+        self.hold()
+
         # Components
         self.config = None
         self.database = None
@@ -33,6 +37,7 @@ class TranslatorApp(Adw.Application):
         self.main_window = None
         self.popup = None
         self.hotkey_listener = None
+        self.tray_icon = None
 
         # Setup signal handlers for clean shutdown
         signal.signal(signal.SIGINT, lambda *args: self.quit())
@@ -61,11 +66,40 @@ class TranslatorApp(Adw.Application):
 
         self.main_window.present()
 
+    def _show_main_window(self):
+        """Show the main window (called from tray icon)."""
+        if self.main_window:
+            self.main_window.present()
+        else:
+            self.activate()
+
+    def _show_settings(self):
+        """Show settings dialog (called from tray icon)."""
+        # Make sure main window exists
+        if not self.main_window:
+            self.activate()
+
+        # Trigger settings from main window
+        if self.main_window:
+            # Import here to avoid circular dependency
+            from window import SettingsDialog
+            dialog = SettingsDialog(self.translator, self.config)
+            dialog.present(self.main_window)
+
+    def _quit_application(self):
+        """Quit the application properly."""
+        print("Quitting application...")
+        self.quit()
+
     def do_shutdown(self):
         """Called on application shutdown."""
         # Stop hotkey listener
         if self.hotkey_listener:
             self.hotkey_listener.stop()
+
+        # Destroy tray icon
+        if self.tray_icon:
+            self.tray_icon.destroy()
 
         # Close database
         if self.database:
@@ -89,6 +123,19 @@ class TranslatorApp(Adw.Application):
 
         # Initialize popup
         self.popup = TranslationPopup(on_save_callback=self._on_save_translation)
+
+        # Initialize tray icon if enabled and available
+        if self.config.get('show_tray_icon', True) and is_appindicator_available():
+            self.tray_icon = TrayIcon(
+                self,
+                on_show_window=self._show_main_window,
+                on_settings=self._show_settings,
+                on_quit=self._quit_application
+            )
+        else:
+            if not is_appindicator_available():
+                print("⚠ AppIndicator3 not available. Install with:")
+                print("  sudo apt install gir1.2-appindicator3-0.1")
 
     def _setup_actions(self):
         """Setup application actions."""

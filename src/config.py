@@ -36,6 +36,9 @@ class Config:
         return {
             'target_language': 'ru',
             'source_language': 'auto',
+            'autostart': False,
+            'run_in_background': True,
+            'show_tray_icon': True,
             'hotkey': {
                 'ctrl': True,
                 'alt': True,
@@ -162,6 +165,68 @@ class Config:
             'shift': shift,
             'key': key
         })
+
+    def get_autostart(self) -> bool:
+        """Get autostart setting.
+
+        Returns:
+            True if autostart is enabled
+        """
+        return self.get('autostart', False)
+
+    def set_autostart(self, enabled: bool):
+        """Set autostart setting and update autostart file.
+
+        Args:
+            enabled: True to enable autostart
+        """
+        self.set('autostart', enabled)
+        self._update_autostart_file(enabled)
+
+    def _update_autostart_file(self, enabled: bool):
+        """Update autostart desktop file.
+
+        Args:
+            enabled: True to create autostart file, False to remove
+        """
+        autostart_dir = os.path.join(
+            os.environ.get('XDG_CONFIG_HOME', os.path.join(Path.home(), '.config')),
+            'autostart'
+        )
+        autostart_file = os.path.join(autostart_dir, 'gnome-translator.desktop')
+
+        if enabled:
+            # Create autostart directory
+            os.makedirs(autostart_dir, exist_ok=True)
+
+            # Get the launcher path
+            launcher_path = os.path.join(Path.home(), '.local', 'bin', 'gnome-translator')
+
+            # Create desktop entry
+            desktop_content = f"""[Desktop Entry]
+Version=1.0
+Type=Application
+Name=GNOME Translator
+GenericName=Translation Tool
+Comment=Translate selected text with a hotkey
+Icon=preferences-desktop-locale-symbolic
+Exec={launcher_path}
+Terminal=false
+Categories=Utility;Office;Translation;
+Keywords=translate;translation;language;dictionary;
+StartupNotify=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=5
+"""
+            with open(autostart_file, 'w') as f:
+                f.write(desktop_content)
+
+            print(f"Autostart enabled: {autostart_file}")
+        else:
+            # Remove autostart file
+            if os.path.exists(autostart_file):
+                os.remove(autostart_file)
+                print(f"Autostart disabled")
 
     def reset_to_defaults(self):
         """Reset all settings to defaults."""
